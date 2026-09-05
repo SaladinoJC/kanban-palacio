@@ -6,7 +6,7 @@ import { AUTH_COOKIE_NAME, requireAuth } from "../auth/middleware";
 
 const router = Router();
 
-const isProduction = process.env.NODE_ENV === "production";
+const COOKIE_SECURE = process.env.COOKIE_SECURE === "true";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 router.post("/login", async (req, res) => {
@@ -34,7 +34,7 @@ router.post("/login", async (req, res) => {
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProduction,
+    secure: COOKIE_SECURE,
     maxAge: COOKIE_MAX_AGE_MS,
   });
 
