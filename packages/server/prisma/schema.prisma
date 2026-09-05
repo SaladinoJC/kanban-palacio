@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime @default(now())
+
+  assignedTasks          Task[]          @relation("TaskAssignee")
+  assignedRecurringTasks RecurringTask[] @relation("RecurringTaskAssignee")
+  activityLogs           ActivityLog[]
+  deletedBoards          Board[]         @relation("BoardDeletedBy")
+  deletedTasks           Task[]          @relation("TaskDeletedBy")
+  deletedRecurringTasks  RecurringTask[] @relation("RecurringTaskDeletedBy")
+}
+
+model Board {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  deletedByUserId Int?
+  deletedBy       User? @relation("BoardDeletedBy", fields: [deletedByUserId], references: [id])
+
+  columns        Column[]
+  tasks          Task[]
+  recurringTasks RecurringTask[]
+}
+
+model Column {
+  id           Int       @id @default(autoincrement())
+  boardId      Int
+  name         String
+  order        Int
+  isDoneColumn Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  board          Board           @relation(fields: [boardId], references: [id])
+  tasks          Task[]
+  recurringTasks RecurringTask[]
+}
+
+model Task {
+  id               Int       @id @default(autoincrement())
+  boardId          Int
+  columnId         Int
+  name             String
+  description      String?
+  assigneeUserId   Int?
+  assigneeFreeText String?
+  createdAt        DateTime  @default(now())
+  dueDate          DateTime
+  order            Int
+  deletedAt        DateTime?
+
+  deletedByUserId Int?
+  deletedBy       User? @relation("TaskDeletedBy", fields: [deletedByUserId], references: [id])
+
+  board        Board  @relation(fields: [boardId], references: [id])
+  column       Column @relation(fields: [columnId], references: [id])
+  assigneeUser User?  @relation("TaskAssignee", fields: [assigneeUserId], references: [id])
+}
+
+model RecurringTask {
+  id               Int       @id @default(autoincrement())
+  boardId          Int
+  columnId         Int
+  name             String
+  description      String?
+  assigneeUserId   Int?
+  assigneeFreeText String?
+  dayOfMonth       Int
+  dueOffsetDays    Int       @default(0)
+  lastRunYearMonth String?
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
+
+  deletedByUserId Int?
+  deletedBy       User? @relation("RecurringTaskDeletedBy", fields: [deletedByUserId], references: [id])
+
+  board        Board  @relation(fields: [boardId], references: [id])
+  column       Column @relation(fields: [columnId], references: [id])
+  assigneeUser User?  @relation("RecurringTaskAssignee", fields: [assigneeUserId], references: [id])
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  action     String
+  entityType String
+  entityId   Int
+  entityName String
+  boardId    Int?
+  metadata   String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
