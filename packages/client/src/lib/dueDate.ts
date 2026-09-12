@@ -23,3 +23,11 @@ export const dueStatusClasses: Record<DueStatus, string> = {
   soon: "border-amber-400 bg-amber-50",
   ok: "border-slate-200 bg-white",
 };
+
+export function isDueTodayOrOverdue(dueDate: string, isDoneColumn: boolean): boolean {
+  if (isDoneColumn) return false;
+
+  const today = startOfDay(new Date());
+  const due = startOfDay(new Date(dueDate));
+  return due.getTime() <= today.getTime();
+}

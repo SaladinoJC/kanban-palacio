@@ -49,6 +49,8 @@ export interface RecurringTask {
   assigneeUser: { id: number; displayName: string } | null;
   dayOfMonth: number;
   dueOffsetDays: number;
+  intervalMonths: number;
+  startMonth: number;
 }
 
 export interface ActivityLogEntry {

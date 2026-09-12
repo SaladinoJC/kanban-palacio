@@ -21,6 +21,17 @@ function addDays(date: Date, days: number): Date {
 }
 
 /**
+ * Los intervalos usados (1, 2, 3, 4, 6, 12) dividen justo a 12, así que
+ * alcanza con comparar el mes calendario (1-12) contra el mes de arranque,
+ * sin necesitar el año, para que el ciclo se repita igual todos los años.
+ */
+function isDueMonth(currentMonthIndex: number, startMonth: number, intervalMonths: number): boolean {
+  const currentMonth = currentMonthIndex + 1;
+  const offset = ((currentMonth - startMonth) % intervalMonths + intervalMonths) % intervalMonths;
+  return offset === 0;
+}
+
+/**
  * Crea las tareas de las recurrentes cuyo día efectivo del mes ya pasó y que
  * todavía no corrieron este mes. Se llama al arrancar el servidor (recupera
  * días perdidos si la PC estuvo apagada), diariamente por cron, y justo
@@ -44,6 +55,10 @@ export async function runDueRecurringTasks(
 
   for (const recurringTask of recurringTasks) {
     if (recurringTask.lastRunYearMonth === currentYearMonth) {
+      continue;
+    }
+
+    if (!isDueMonth(now.getMonth(), recurringTask.startMonth, recurringTask.intervalMonths)) {
       continue;
     }
 

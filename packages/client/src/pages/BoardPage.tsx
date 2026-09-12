@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DndContext, DragEndEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { Link, useParams } from "react-router-dom";
 import { useBoard } from "../hooks/useBoard";
@@ -7,10 +7,12 @@ import { Column, Task, UserSummary } from "../api/types";
 import { ColumnView } from "../components/board/ColumnView";
 import { TaskModal } from "../components/board/TaskModal";
 import { ColumnModal } from "../components/board/ColumnModal";
+import { DueTasksAlert } from "../components/board/DueTasksAlert";
 import { RecurringTasksPanel } from "../components/recurring/RecurringTasksPanel";
 import { ActivityLogTab } from "../components/activity/ActivityLogTab";
 import { Button } from "../components/ui/Button";
 import { AppHeader } from "../components/layout/AppHeader";
+import { isDueTodayOrOverdue } from "../lib/dueDate";
 
 type Tab = "board" | "recurring" | "activity";
 
@@ -28,6 +30,10 @@ export default function BoardPage() {
   const [columnModalOpen, setColumnModalOpen] = useState(false);
   const [editingColumn, setEditingColumn] = useState<Column | null>(null);
 
+  const [dueAlertOpen, setDueAlertOpen] = useState(false);
+  const [dueTasks, setDueTasks] = useState<(Task & { columnName: string })[]>([]);
+  const dueAlertShownRef = useRef(false);
+
   // Requiere mover el mouse 8px antes de considerar que empezó un drag, así
   // un click simple sobre la tarjeta (sin arrastrar) sigue abriendo el modal.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
@@ -35,6 +41,22 @@ export default function BoardPage() {
   useEffect(() => {
     usersApi.list().then((res) => setUsers(res.users));
   }, []);
+
+  useEffect(() => {
+    if (!board || dueAlertShownRef.current) return;
+    dueAlertShownRef.current = true;
+
+    const overdueOrDueToday = board.columns.flatMap((column) =>
+      column.tasks
+        .filter((task) => isDueTodayOrOverdue(task.dueDate, column.isDoneColumn))
+        .map((task) => ({ ...task, columnName: column.name }))
+    );
+
+    if (overdueOrDueToday.length > 0) {
+      setDueTasks(overdueOrDueToday);
+      setDueAlertOpen(true);
+    }
+  }, [board]);
 
   function openNewTask(columnId: number) {
     setEditingTask(null);
@@ -196,6 +218,12 @@ export default function BoardPage() {
           column={editingColumn}
           onSave={handleSaveColumn}
           onDelete={editingColumn ? handleDeleteColumn : undefined}
+        />
+
+        <DueTasksAlert
+          open={dueAlertOpen}
+          onClose={() => setDueAlertOpen(false)}
+          tasks={dueTasks}
         />
       </div>
     </div>

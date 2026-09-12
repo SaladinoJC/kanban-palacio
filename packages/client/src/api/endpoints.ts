@@ -63,6 +63,8 @@ export interface RecurringTaskInput {
   assigneeFreeText?: string | null;
   dayOfMonth: number;
   dueOffsetDays: number;
+  intervalMonths: number;
+  startMonth: number;
 }
 
 export const recurringTasksApi = {

@@ -19,9 +19,25 @@ interface RecurringTaskModalProps {
     assigneeFreeText: string | null;
     dayOfMonth: number;
     dueOffsetDays: number;
+    intervalMonths: number;
+    startMonth: number;
   }) => Promise<void>;
   onDelete?: () => Promise<void>;
 }
+
+const FREQUENCY_OPTIONS = [
+  { value: 1, label: "Mensual" },
+  { value: 2, label: "Bimestral" },
+  { value: 3, label: "Trimestral" },
+  { value: 4, label: "Cuatrimestral" },
+  { value: 6, label: "Semestral" },
+  { value: 12, label: "Anual" },
+];
+
+const MONTH_NAMES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
 
 export function RecurringTaskModal({
   open,
@@ -37,6 +53,8 @@ export function RecurringTaskModal({
   const [columnId, setColumnId] = useState<number | "">("");
   const [dayOfMonth, setDayOfMonth] = useState(1);
   const [dueOffsetDays, setDueOffsetDays] = useState(0);
+  const [intervalMonths, setIntervalMonths] = useState(1);
+  const [startMonth, setStartMonth] = useState(new Date().getMonth() + 1);
   const [assigneeUserId, setAssigneeUserId] = useState<number | null>(null);
   const [assigneeFreeText, setAssigneeFreeText] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -48,6 +66,8 @@ export function RecurringTaskModal({
       setColumnId(recurringTask?.columnId ?? columns[0]?.id ?? "");
       setDayOfMonth(recurringTask?.dayOfMonth ?? 1);
       setDueOffsetDays(recurringTask?.dueOffsetDays ?? 0);
+      setIntervalMonths(recurringTask?.intervalMonths ?? 1);
+      setStartMonth(recurringTask?.startMonth ?? new Date().getMonth() + 1);
       setAssigneeUserId(recurringTask?.assigneeUserId ?? null);
       setAssigneeFreeText(recurringTask?.assigneeFreeText ?? null);
     }
@@ -71,6 +91,8 @@ export function RecurringTaskModal({
         assigneeFreeText,
         dayOfMonth,
         dueOffsetDays,
+        intervalMonths,
+        startMonth,
       });
       onClose();
     } finally {
@@ -140,6 +162,41 @@ export function RecurringTaskModal({
               required
             />
           </div>
+        </div>
+
+        <div className={`grid gap-3 ${intervalMonths !== 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div>
+            <Label htmlFor="rt-frequency">Frecuencia</Label>
+            <Select
+              id="rt-frequency"
+              value={intervalMonths}
+              onChange={(e) => setIntervalMonths(Number(e.target.value))}
+              required
+            >
+              {FREQUENCY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          {intervalMonths !== 1 && (
+            <div>
+              <Label htmlFor="rt-start-month">Arranca en</Label>
+              <Select
+                id="rt-start-month"
+                value={startMonth}
+                onChange={(e) => setStartMonth(Number(e.target.value))}
+                required
+              >
+                {MONTH_NAMES.map((monthName, idx) => (
+                  <option key={monthName} value={idx + 1}>
+                    {monthName}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
         </div>
 
         <div>

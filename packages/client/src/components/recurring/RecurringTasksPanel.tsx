@@ -10,6 +10,17 @@ interface RecurringTasksPanelProps {
   users: UserSummary[];
 }
 
+const MONTH_NAMES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+function frequencyLabel(rt: RecurringTask): string {
+  if (rt.intervalMonths === 1) return "todos los meses";
+  const monthName = MONTH_NAMES[rt.startMonth - 1] ?? "";
+  return `cada ${rt.intervalMonths} meses arrancando en ${monthName}`;
+}
+
 export function RecurringTasksPanel({ boardId, columns, users }: RecurringTasksPanelProps) {
   const [recurringTasks, setRecurringTasks] = useState<RecurringTask[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -69,7 +80,7 @@ export function RecurringTasksPanel({ boardId, columns, users }: RecurringTasksP
                 onClick={() => openEdit(rt)}
                 className="w-full rounded-md border border-slate-200 px-3 py-2 text-left text-sm hover:border-slate-400"
               >
-                <span className="font-medium">{rt.name}</span> — día {rt.dayOfMonth} de cada mes,
+                <span className="font-medium">{rt.name}</span> — día {rt.dayOfMonth}, {frequencyLabel(rt)},
                 vence a los {rt.dueOffsetDays} días, en "{rt.column.name}"
               </button>
             </li>

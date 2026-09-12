@@ -81,6 +81,8 @@ model RecurringTask {
   assigneeFreeText String?
   dayOfMonth       Int
   dueOffsetDays    Int       @default(0)
+  intervalMonths   Int       @default(1)
+  startMonth       Int       @default(1)
   lastRunYearMonth String?
   createdAt        DateTime  @default(now())
   deletedAt        DateTime?

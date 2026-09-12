@@ -19,10 +19,21 @@ router.get("/boards/:boardId/recurring-tasks", requireAuth, async (req, res) => 
   res.json({ recurringTasks });
 });
 
+const VALID_INTERVALS = [1, 2, 3, 4, 6, 12];
+
 router.post("/boards/:boardId/recurring-tasks", requireAuth, async (req, res) => {
   const boardId = Number(req.params.boardId);
-  const { name, description, columnId, assigneeUserId, assigneeFreeText, dayOfMonth, dueOffsetDays } =
-    req.body ?? {};
+  const {
+    name,
+    description,
+    columnId,
+    assigneeUserId,
+    assigneeFreeText,
+    dayOfMonth,
+    dueOffsetDays,
+    intervalMonths,
+    startMonth,
+  } = req.body ?? {};
 
   if (typeof name !== "string" || !name.trim()) {
     return res.status(400).json({ error: "El nombre es requerido" });
@@ -32,6 +43,12 @@ router.post("/boards/:boardId/recurring-tasks", requireAuth, async (req, res) =>
   }
   if (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) {
     return res.status(400).json({ error: "El día del mes debe estar entre 1 y 31" });
+  }
+  if (intervalMonths !== undefined && !VALID_INTERVALS.includes(intervalMonths)) {
+    return res.status(400).json({ error: "El intervalo debe ser 1, 2, 3, 4, 6 o 12 meses" });
+  }
+  if (startMonth !== undefined && (!Number.isInteger(startMonth) || startMonth < 1 || startMonth > 12)) {
+    return res.status(400).json({ error: "El mes de arranque debe estar entre 1 y 12" });
   }
 
   const column = await prisma.column.findFirst({ where: { id: columnId, boardId, deletedAt: null } });
@@ -49,6 +66,8 @@ router.post("/boards/:boardId/recurring-tasks", requireAuth, async (req, res) =>
       assigneeFreeText: assigneeFreeText?.trim() || null,
       dayOfMonth,
       dueOffsetDays: Number.isInteger(dueOffsetDays) ? dueOffsetDays : 0,
+      intervalMonths: VALID_INTERVALS.includes(intervalMonths) ? intervalMonths : 1,
+      startMonth: Number.isInteger(startMonth) ? startMonth : new Date().getMonth() + 1,
     },
   });
 
@@ -70,8 +89,17 @@ router.post("/boards/:boardId/recurring-tasks", requireAuth, async (req, res) =>
 
 router.patch("/recurring-tasks/:id", requireAuth, async (req, res) => {
   const id = Number(req.params.id);
-  const { name, description, columnId, assigneeUserId, assigneeFreeText, dayOfMonth, dueOffsetDays } =
-    req.body ?? {};
+  const {
+    name,
+    description,
+    columnId,
+    assigneeUserId,
+    assigneeFreeText,
+    dayOfMonth,
+    dueOffsetDays,
+    intervalMonths,
+    startMonth,
+  } = req.body ?? {};
 
   const existing = await prisma.recurringTask.findFirst({ where: { id, deletedAt: null } });
   if (!existing) {
@@ -80,6 +108,12 @@ router.patch("/recurring-tasks/:id", requireAuth, async (req, res) => {
 
   if (dayOfMonth !== undefined && (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31)) {
     return res.status(400).json({ error: "El día del mes debe estar entre 1 y 31" });
+  }
+  if (intervalMonths !== undefined && !VALID_INTERVALS.includes(intervalMonths)) {
+    return res.status(400).json({ error: "El intervalo debe ser 1, 2, 3, 4, 6 o 12 meses" });
+  }
+  if (startMonth !== undefined && (!Number.isInteger(startMonth) || startMonth < 1 || startMonth > 12)) {
+    return res.status(400).json({ error: "El mes de arranque debe estar entre 1 y 12" });
   }
 
   const recurringTask = await prisma.recurringTask.update({
@@ -94,6 +128,8 @@ router.patch("/recurring-tasks/:id", requireAuth, async (req, res) => {
         : {}),
       ...(Number.isInteger(dayOfMonth) ? { dayOfMonth } : {}),
       ...(Number.isInteger(dueOffsetDays) ? { dueOffsetDays } : {}),
+      ...(VALID_INTERVALS.includes(intervalMonths) ? { intervalMonths } : {}),
+      ...(Number.isInteger(startMonth) ? { startMonth } : {}),
     },
   });
 
