@@ -2,6 +2,19 @@
 
 A full-stack task board for organizing office work through shared boards, task assignments, deadlines, and recurring tasks. Designed to run on a Windows computer and be accessed by other computers on the same local network.
 
+## Preview
+
+![Task board with assignments, due dates, and three workflow columns](docs/images/board-demo.png)
+
+Actual application running locally with fictional tasks and a dedicated demo database. The red card illustrates the overdue-task indicator.
+
+<details>
+<summary>Task details and editing</summary>
+
+![Task editor with assignee, due date, and description](docs/images/task-demo.png)
+
+</details>
+
 ## Features
 
 - Boards and configurable columns with drag-and-drop task organization.
@@ -53,6 +66,16 @@ npm run dev:client
 ```
 
 Open the address printed by Vite. The API listens on port 8080 by default.
+
+## Verification
+
+Type-check and build the frontend and backend:
+
+```sh
+npm run build
+```
+
+For a manual smoke check, create a board, add a task with an assignee and due date, drag it to another column, and reopen it to check persistence. Also check recurring tasks and activity history. There is currently no automated test command in this repository; a successful build does not verify these workflows.
 
 ## Office deployment
 
